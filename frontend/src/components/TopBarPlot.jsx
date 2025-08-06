@@ -2,23 +2,43 @@ import React from "react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
 import { PlotCard, PlotTitle } from "./styles";
 
-// Modular, reusable metric plot (horizontal bar chart, fits all agencies)
+/**
+ * TopBarPlot
+ * Reusable horizontal bar chart for dashboard metrics.
+ * - Fits all agencies into available width.
+ * - Thins X-axis labels as number of agencies increases.
+ * - Full agency name and value shown on hover.
+ */
 export default function TopBarPlot({ data, metric, label, color }) {
+  // Sort data descending by selected metric
   const sorted = [...data].sort((a, b) => (b[metric] || 0) - (a[metric] || 0));
   const n = sorted.length;
+
+  // Show only every Nth agency label depending on agency count
   let labelStep = 1;
   if (n > 40) labelStep = 4;
   if (n > 80) labelStep = 8;
   if (n > 160) labelStep = 12;
   if (n > 240) labelStep = 16;
+
+  // Calculate bar width to always fit all agencies
   const barSize = Math.max(2, Math.min(24, Math.floor(90 / n * 18)));
+
+  // State for optional bar highlight on hover
   const [hoverIndex, setHoverIndex] = React.useState(null);
 
+  // Tooltip for full agency name/value on hover
   const CustomTooltip = ({ active, payload }) => {
     if (active && payload && payload.length) {
       const name = payload[0].payload.name;
       return (
-        <div style={{ background: "#fff", border: "1px solid #bbb", borderRadius: 8, padding: 8, boxShadow: "0 1px 7px #bbb" }}>
+        <div style={{
+          background: "#fff",
+          border: "1px solid #bbb",
+          borderRadius: 8,
+          padding: 8,
+          boxShadow: "0 1px 7px #bbb"
+        }}>
           <b style={{ color: "#2251b8" }}>{name}</b><br />
           <span>{payload[0].value}</span>
         </div>
@@ -42,6 +62,7 @@ export default function TopBarPlot({ data, metric, label, color }) {
           <XAxis
             dataKey="name"
             interval={0}
+            // Render every Nth agency name, truncated and rotated for readability
             tick={({ x, y, payload, index }) => {
               if (index % labelStep !== 0) return null;
               const name = payload.value;
@@ -64,8 +85,9 @@ export default function TopBarPlot({ data, metric, label, color }) {
           <Bar
             dataKey={metric}
             fill={color}
-            radius={[5,5,0,0]}
+            radius={[5, 5, 0, 0]}
             onMouseOver={(_, idx) => setHoverIndex(idx)}
+            // Optional but cool: highlight bar on hover
             {...(hoverIndex !== null && {
               style: d => d.index === hoverIndex
                 ? { filter: 'brightness(1.4)', stroke: '#2251b8', strokeWidth: 2 }
@@ -74,8 +96,8 @@ export default function TopBarPlot({ data, metric, label, color }) {
           />
         </BarChart>
       </ResponsiveContainer>
-      <div style={{fontSize:12, color:"#567", marginTop:4}}>
-        <span style={{opacity:0.85}}>Hover any bar for full agency name.</span>
+      <div style={{ fontSize: 12, color: "#567", marginTop: 4 }}>
+        <span style={{ opacity: 0.85 }}>Hover any bar for full agency name.</span>
       </div>
     </PlotCard>
   );

@@ -125,7 +125,7 @@ def get_all_agency_amendment_counts(agencies):
 
 # --- Main download workflow ---
 if __name__ == "__main__":
-    agencies = download_agencies_and_titles()         # Step 1: Download agency/title data
-    get_agency_counts(agencies)                       # Step 2: Download and cache section counts
-    get_all_agency_amendment_counts(agencies)         # Step 3: Download and cache amendment counts
+    agencies = download_agencies_and_titles()         #Download agency title data
+    get_agency_counts(agencies)                       #Download section counts
+    get_all_agency_amendment_counts(agencies)         #Download amendment counts
     print("Downloader finished successfully.")
